@@ -117,6 +117,75 @@ Anything not named is left as is. `None` is not the same as leaving out an
 argument: `set_font(color=None)` clears the color, while omitting `color`
 keeps whatever was there.
 
+## Copying a sheet between workbooks
+
+openpyxl will not do this. `Workbook.copy_worksheet` works inside one workbook,
+and the `WorksheetCopy` behind it raises rather than cross a workbook boundary.
+
+The reason is the one this package exists for. A cell does not store its own
+styling: `cell._style` is a row of index numbers into the workbook's own tables
+of fonts, fills and borders, so the same numbers name something else in another
+workbook. Either there are fewer entries and reading the style raises
+`IndexError`, or there are enough and the cell is quietly dressed in a different
+one. A cell set to 20pt bold red comes out 8pt Courier New, and nothing reports
+it.
+
+`copy_sheet` rebuilds each style in the destination workbook instead.
+
+```python
+>>> from openpyxl_toolkit import copy_sheet
+
+>>> client = Workbook()
+>>> client.active.title = "FX rates"
+>>> report = Workbook()
+>>> rates = copy_sheet(client["FX rates"], into=report, title="Rates")
+```
+
+Values, number formats, fonts, fills, borders, alignment, row heights, column
+widths, merged ranges and the sheet's own view settings come across together.
+
+| Argument | What it decides |
+| --- | --- |
+| `into` | the workbook to copy into |
+| `sheet` | which sheet to take, when a filename was given in place of a worksheet |
+| `title` / `index` | the new sheet's name, and where it sits among the others |
+| `formulas` | `'keep'` copies the formula text, `'values'` the number Excel last calculated |
+| `unsupported` | `'raise'` refuses what cannot be reproduced, `'skip'` leaves it behind |
+
+Either the whole sheet is reproduced or nothing is written. Conditional
+formatting, data validation, tables, charts, images, pivot tables, comments,
+hyperlinks, an autofilter, sheet protection, a print area and print titles all
+raise before the destination workbook is touched, rather than being dropped
+without a word.
+
+So does a formula naming anything outside its own sheet, and that one is the
+reason the default refuses rather than warns. `=SUM(Lookup!A1:A3)` copied into a
+workbook with its own `Lookup` reads that sheet's numbers; `=A1*TaxRate` copied
+into a workbook with its own `TaxRate` is the same failure under the spelling
+people more often type. Either way the file opens with no complaint and the
+wrong numbers. `unsupported='skip'` drops the rest but copies such a formula as
+it stands, there being no way to leave the reference out and keep the cell.
+
+A filename in place of the worksheet is opened here rather than by the caller,
+which is what lets `formulas='values'` be checked. openpyxl writes an empty cache
+for every formula it saves, so a file a script last wrote has no numbers to copy;
+given the filename that is caught, given a worksheet there is no way back to the
+file to catch it.
+
+```python
+copy_sheet("from-client.xlsx", into=report, sheet="FX rates")
+copy_sheet("model.xlsx", into=report, formulas="values")
+```
+
+Theme and palette colors are left as the slot numbers they are, so a copied sheet
+takes the destination workbook's theme rather than the one it came from. Copying
+the source theme over would repaint the destination's own cells, since openpyxl's
+default font names a theme slot too.
+
+A link from a cell to a named style, such as the Percent and Comma that Excel's
+ribbon applies, is not rebuilt. The cell arrives looking the same and stops
+following later edits to that style.
+
 ## Cell selection
 
 On every method that formats cells, there are 2 methods of selecting which cells

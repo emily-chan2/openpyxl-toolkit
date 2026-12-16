@@ -24,7 +24,7 @@ import pytest
 from openpyxl import Workbook
 
 import openpyxl_toolkit.columns
-from openpyxl_toolkit import WorksheetToolkit
+from openpyxl_toolkit import WorksheetToolkit, copy_sheet
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 
@@ -60,6 +60,19 @@ def test_the_examples_in_a_docstring_run(name):
     source = "".join(example.source for example in examples)
 
     exec(compile(source, f"<{name} docstring>", "exec"), namespace)
+
+
+def test_the_examples_in_the_copy_sheet_docstring_run():
+    """The module functions are documented too, and their examples rot the same way.
+
+    Written to build what they need, since there is no sheet handed to them the
+    way there is to a method of the class.
+    """
+    examples = doctest.DocTestParser().get_examples(copy_sheet.__doc__)
+    source = "".join(example.source for example in examples)
+
+    assert examples, "copy_sheet should carry examples"
+    exec(compile(source, "<copy_sheet docstring>", "exec"), {})
 
 
 def test_the_examples_in_the_readme_run():

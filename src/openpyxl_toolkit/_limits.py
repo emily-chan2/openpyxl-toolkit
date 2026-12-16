@@ -10,6 +10,10 @@ from typing import Final
 MAX_ROW: Final = 1_048_576
 MAX_COLUMN: Final = 16_384
 
+# Excel refuses a sheet name longer than this. openpyxl warns and keeps the
+# whole of it, and the workbook it writes then fails to open.
+MAX_TITLE_LENGTH: Final = 31
+
 # Excel refuses a column wider than this and clips a row taller than it.
 MAX_COLUMN_WIDTH: Final = 255
 MAX_ROW_HEIGHT: Final = 409

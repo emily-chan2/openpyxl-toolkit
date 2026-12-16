@@ -29,6 +29,14 @@ FontSpec: TypeAlias = "tuple[str, float]"
 #: the way every other multi-word value in the package is spelled.
 SheetState: TypeAlias = Literal["visible", "hidden", "very_hidden"]
 
+#: What to do with a cell holding a formula when its sheet is copied into
+#: another workbook: keep the formula text, or write the number Excel last
+#: calculated for it.
+FormulaHandling: TypeAlias = Literal["keep", "values"]
+
+#: What to do about anything on a copied sheet that cannot be reproduced.
+UnsupportedHandling: TypeAlias = Literal["raise", "skip"]
+
 HorizontalAlignment: TypeAlias = Literal[
     "general",
     "left",

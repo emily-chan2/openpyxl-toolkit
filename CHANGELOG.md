@@ -5,6 +5,75 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `copy_sheet`, which copies a worksheet into another workbook. openpyxl refuses to:
+  `Workbook.copy_worksheet` is documented as working inside one workbook, and the
+  `WorksheetCopy` behind it raises on two sheets from different ones. The reason is
+  this package's own subject. A cell does not store its styling; `cell._style` is a
+  row of index numbers into the workbook's tables of fonts, fills, borders and number
+  formats, and the same numbers name something else in another workbook. Copying them
+  either raises `IndexError` or, when the destination's tables are long enough,
+  resolves to a different style and says nothing: a cell set to 20pt bold red,
+  measured into a workbook with three fonts of its own, came out 8pt Courier New.
+- Each style is read as its resolved objects and assigned to the new cell, which is
+  what registers it in the destination's own tables. A cache keyed on the source
+  cell's index row rebuilds each distinct style once rather than once per cell: on a
+  sheet of 20,000 cells that is 0.02 seconds against 1.63.
+- Row heights, column widths, merged ranges, and the sheet's own view settings --
+  frozen panes, gridlines, zoom, tab color, hidden state -- come with the cells. A
+  column entry's `min` and `max` are copied with its width, without which an entry
+  written over F to I is read back as F alone and the other three revert.
+- A style set on a whole row or column is a second index into the same tables and
+  fails the same way, so those are rebuilt through the same path as a cell's.
+- Either the whole sheet is reproduced or nothing is written. Conditional formatting,
+  data validation, tables, charts, images, pivot tables, comments, hyperlinks, data
+  table formulas, an autofilter, sheet protection, a print area and print titles all
+  raise before the destination workbook is touched, naming what was found, rather
+  than being left behind without a word. `unsupported='skip'` takes the cells and
+  their formatting and leaves the rest.
+- `formulas='keep'` copies the formula text and `formulas='values'` the number Excel
+  last calculated for it. 'keep' refuses a formula naming anything outside its own
+  sheet: copied as it stands it means whatever the destination has under that name,
+  and the file opens cleanly with the wrong numbers. That covers another sheet, a
+  defined name, a table and another workbook -- a defined name is workbook-scoped
+  exactly as a sheet name is, and `=A1*TaxRate` is the spelling people more often
+  type. The scan reads the formula's tokens rather than searching its text, so
+  `=IF(A1>0,"Yes!","No")` names nothing and `=SUM(A:A)` names nothing, and it reads an
+  array formula through its text, the value of one being an object rather than a
+  string. A data table formula has no text to read and is refused outright.
+  `unsupported='skip'` copies such a formula as it stands, there being no way to
+  leave the reference out of a cell and keep the cell.
+- 'values' needs a file Excel saved. openpyxl writes an empty cache for every formula
+  it writes, so a file last saved by a script has no numbers to copy and every formula
+  cell would arrive blank. Given a filename the file is opened both ways and the two
+  compared, which catches it; given a worksheet there is no way back to the file, as
+  `Workbook.path` names a part inside the archive rather than a path on disk. A file
+  where only some formulas have a result is taken as it stands, since a formula that
+  came out blank left a blank result rather than none, which `=IF(A1>100,A1,"")` does
+  on every row where the test fails.
+- The source is read and not written. The style objects are copied rather than shared,
+  and the cache hands out a copy of each style row: cells sharing one row are every
+  one of them restyled when any one is changed later.
+- A title the destination already uses raises, rather than being suffixed in silence
+  the way `create_sheet` does, as anything naming it would then mean the older sheet.
+  Compared case-blind, because that is how `create_sheet` de-duplicates and how Excel
+  reads two names: a title differing only in case would otherwise pass the guard and
+  be renamed anyway. A title past Excel's 31 characters raises too, where openpyxl
+  warns and keeps the whole of it and the workbook then fails to open.
+- The source is left as it was found in every direction checked: the style objects are
+  copied, the tab color is copied, and a value that is an object rather than plain data
+  -- an array formula, rich text -- is copied, so that an edit to the copy cannot reach
+  back into the workbook it came from.
+- A row or column sized past the edge of Excel's grid raises alongside a cell past it.
+  openpyxl bounds neither: `row_dimensions[1048577]` is accepted and written out, while
+  `cell(row=1048577)` raises, so the two edges behave differently without this.
+- Theme and palette colors are left as the slot numbers they are, so a copied sheet
+  takes the destination's theme. Carried over, the source theme would repaint the
+  destination's own cells, since openpyxl's default font names a theme slot too.
+
 ## [0.6.0] - 2026-10-29
 
 ### Added
