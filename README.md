@@ -26,7 +26,7 @@ assigning it, which drops the size, the color, and anything else that was set:
 >>> ws = wb.active
 >>> ws["A1"] = "My cell text"
 
->>> ws["A1"].font = Font(size=14, color="FF1D3557") # openpyxl wants ARGB
+>>> ws["A1"].font = Font(size=14, color="FF1D3557") # openpyxl takes ARGB
 >>> ws["A1"].font = Font(bold=True) # the size and the color are now gone
 ```
 
@@ -144,7 +144,7 @@ it.
 Values, number formats, fonts, fills, borders, alignment, row heights, column
 widths, merged ranges and the sheet's own view settings come across together.
 
-| Argument | What it decides |
+| Argument | What it sets |
 | --- | --- |
 | `into` | the workbook to copy into |
 | `sheet` | which sheet to take, when a filename was given in place of a worksheet |
@@ -211,7 +211,7 @@ default of `None`) means every row is included. Leaving `columns` out means
 every column is included. An empty list for either means no cells will be
 selected.
 
-Given both rows and columns, `intersections_only` decides what they mean:
+Given both rows and columns, what they mean depends on `intersections_only`:
 
 | | Cells formatted |
 | --- | --- |

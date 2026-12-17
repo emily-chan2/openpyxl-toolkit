@@ -158,7 +158,7 @@ def build(path):
     )
 
     # The footnote, small and quiet. It shares the banner merge across all seven
-    # columns, so wrap_text is what holds the text inside that width, and top
+    # columns, so wrap_text is what fits the text inside that width, and top
     # alignment keeps it against the rows above as the row grows to fit
     toolkit.set_font(cells=f"A{NOTE_ROW}", size=9, italic=True, color="#6b7280")
     toolkit.set_alignment(cells=f"A{NOTE_ROW}", wrap_text=True, vertical="top")
@@ -166,7 +166,7 @@ def build(path):
     # Set the column best fit. ignore_merged=True (the default) makes it so the
     # banner rows are not taken into account
     toolkit.set_column_best_fit(padding=1.5, min_width=9)
-    # The revenue column holds formulas, which best fit skips: the formula text is
+    # The revenue column contains formulas, which best fit skips: the formula text is
     # not what the reader sees. Its width comes from the widest result instead
     toolkit.set_column_width(columns=[6], width=14)
 

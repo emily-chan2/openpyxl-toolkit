@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from openpyxl.cell.cell import Cell, MergedCell
 
 #: What ``worksheet.cell()`` hands back. Every cell of a merged range except
-#: the top-left one is a MergedCell, which carries style but not a value.
+#: the top-left one is a MergedCell, which has style but not a value.
 AnyCell: TypeAlias = "Cell | MergedCell"
 
 #: Row or column numbers, or None for every one in use.
@@ -29,7 +29,7 @@ FontSpec: TypeAlias = "tuple[str, float]"
 #: the way every other multi-word value in the package is spelled.
 SheetState: TypeAlias = Literal["visible", "hidden", "very_hidden"]
 
-#: What to do with a cell holding a formula when its sheet is copied into
+#: What to do with a cell containing a formula when its sheet is copied into
 #: another workbook: keep the formula text, or write the number Excel last
 #: calculated for it.
 FormulaHandling: TypeAlias = Literal["keep", "values"]

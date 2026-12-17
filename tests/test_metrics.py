@@ -31,7 +31,7 @@ BUILT_IN = [
 @pytest.mark.parametrize("font", BUILT_IN)
 @pytest.mark.parametrize("count", [1, 10, 20])
 def test_a_width_of_n_fits_n_digits(font, count):
-    """The definition of the unit: a column of width N holds N digits, plus padding."""
+    """The definition of the unit: a column of width N fits N digits, plus padding."""
     widths, _ = _metrics.widths_for(font)
     padding = _metrics.CELL_PADDING_PIXELS / _metrics.max_digit_pixels(11, widths)
 
@@ -57,7 +57,7 @@ def test_book_antiqua_and_palatino_share_a_table():
 
 
 def test_selawik_and_segoe_ui_share_a_table():
-    """Segoe UI is measured through Selawik, so asking for either gives one table."""
+    """Segoe UI is measured through Selawik, so either name gives one table."""
     assert _metrics.widths_for("selawik")[0] is _metrics.widths_for("segoe ui")[0]
 
 
@@ -82,7 +82,7 @@ def test_no_font_named_is_not_an_unknown_font():
 
 
 def test_the_fallback_face_is_the_widest_table_there_is():
-    """Only sound while it holds. A wider table added later should prompt a rethink."""
+    """Only sound while it stays true: a wider table added later needs a rethink."""
     mean = {
         font: sum(_metrics.widths_for(font)[0].values()) / len(_metrics.widths_for(font)[0])
         for font in BUILT_IN
@@ -92,7 +92,7 @@ def test_the_fallback_face_is_the_widest_table_there_is():
 
 
 def test_an_unknown_text_font_is_measured_wider_than_calibri_would_be():
-    """Too narrow hides what a column holds; too wide only looks untidy."""
+    """Too narrow hides what is in a column; too wide only looks untidy."""
     unknown = _metrics.column_width("Representative", 11, 11, NEVER_A_FONT, "Calibri")
     as_calibri = _metrics.column_width("Representative", 11, 11, "Calibri", "Calibri")
 

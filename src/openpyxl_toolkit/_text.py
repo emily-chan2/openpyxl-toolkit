@@ -5,7 +5,7 @@ fitted to what the reader sees rather than to the value underneath.
 
 Fitting a row runs the measurement the other way. A column's width says how many
 pixels of text a cell has room for, and the text is broken into lines against
-that; the row is then as tall as the lines it holds.
+that; the row is then as tall as the lines in it.
 """
 
 from __future__ import annotations
@@ -52,11 +52,11 @@ DATE_TOKENS: tuple[tuple[str, Callable[[Any], str]], ...] = (
 
 
 def _month_or_minute(value: Any, after_hour: bool, padded: bool) -> str | None:
-    """What an "m" token stands for, or None when the value does not carry it.
+    """What an "m" token stands for, or None when the value does not have it.
 
     An "m" is minutes once an hour token has been seen and a month otherwise.
-    A time has no month and a date has no minute, so a format asking for the
-    part the value does not hold gets no guess, the same as the other tokens.
+    A time has no month and a date has no minute, so a format that names the
+    part the value does not have gets no guess, the same as the other tokens.
     """
     number = getattr(value, "minute" if after_hour else "month", None)
     if number is None:
@@ -82,12 +82,12 @@ def displayed_text(cell: AnyCell) -> str:
     if not code or code == "general":
         return str(value)
     # A bare date has no time parts and a bare time has no date parts; a format
-    # asking for what the value does not carry is not worth guessing at.
+    # that names what the value does not have is not worth guessing at.
     needs = {"y": "year", "d": "day", "h": "hour", "s": "second"}
     if any(not hasattr(value, attr) for letter, attr in needs.items() if letter in code):
         return str(value)
 
-    # An hour is written 12-hour when the code also carries AM/PM.
+    # An hour is written 12-hour when the code also includes AM/PM.
     twelve_hour = "am/pm" in code
 
     def hour(value: Any, padded: bool) -> str:
@@ -142,7 +142,7 @@ def workbook_normal_font(worksheet: Worksheet) -> FontSpec:
     """
     fonts = getattr(worksheet.parent, "_fonts", None)
     normal = fonts[0] if fonts else None
-    # DEFAULT_FONT is annotated as carrying an optional name and size, though it
+    # DEFAULT_FONT is annotated with an optional name and size, though it
     # always has both; the last fallback is what keeps the return type honest.
     name = getattr(normal, "name", None) or DEFAULT_FONT.name or _metrics.DEFAULT_FONT_NAME
     size = getattr(normal, "sz", None) or DEFAULT_FONT.sz or 11.0
@@ -150,7 +150,7 @@ def workbook_normal_font(worksheet: Worksheet) -> FontSpec:
 
 
 def measure_row_height(lines: int, font: FontSpec) -> float:
-    """Height in points of a cell holding ``lines`` lines of ``font``."""
+    """Height in points of a cell with ``lines`` lines of ``font``."""
     _, size = font
     return _metrics.row_height(lines, size)
 
@@ -158,7 +158,7 @@ def measure_row_height(lines: int, font: FontSpec) -> float:
 def column_width_of(worksheet: Worksheet, column: int) -> float:
     """The width a column already has, as Excel reads it.
 
-    A column nobody has sized carries no width in the file at all, and takes the
+    A column nobody has sized stores no width in the file at all, and takes the
     sheet's default; a sheet naming none takes Excel's. openpyxl instead reports
     13.0 for such a column, which is neither of those and is not written to the
     file either, so reading its ``width`` straight through would size a wrapped
@@ -239,10 +239,10 @@ def count_lines(text: str, font: FontSpec, pixels: float) -> int:
     name, size = font
     widths, _ = _metrics.widths_for(name)
     # Excel writes a line break as \n; a value that came from somewhere else may
-    # carry the pair.
+    # contain the pair.
     paragraphs = text.replace("\r\n", "\n").split("\n")
     if pixels < _metrics.max_digit_pixels(size, widths):
-        # A column too narrow to hold one character. Breaking against a width
+        # A column too narrow for one character. Breaking against a width
         # that small would hand back a line per character and a row hundreds of
         # points tall, where what the reader gets is a column showing nothing.
         return len(paragraphs)

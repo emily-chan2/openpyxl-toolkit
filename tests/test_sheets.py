@@ -170,7 +170,7 @@ def test_every_distinct_style_is_rebuilt_even_when_many_cells_share_each(source,
     ]
 
 
-# --- values, and the way a value decides what kind of cell it is -------------
+# --- values, and the way a value sets what kind of cell it is ----------------
 
 
 def test_a_value_arrives_at_the_same_coordinate(source, crowded, tmp_path):
@@ -263,7 +263,7 @@ def test_a_formula_naming_a_sheet_with_a_space_is_refused_under_that_name(source
         copy_sheet(source, into=crowded, title="Rates")
 
 
-def test_text_holding_an_exclamation_mark_is_not_read_as_a_sheet_name(source, crowded, tmp_path):
+def test_text_with_an_exclamation_mark_is_not_read_as_a_sheet_name(source, crowded, tmp_path):
     """The scan reads the formula's tokens, so a string inside one names nothing."""
     source["A1"] = 1
     source["B1"] = '=IF(A1>0,"Yes!","No")'
@@ -442,8 +442,8 @@ def test_a_title_past_thirty_one_characters_is_refused(source, crowded):
 
 
 @pytest.mark.parametrize("character", ["[", "]", ":", "*", "?", "/", "\\"])
-def test_a_title_holding_a_character_excel_forbids_is_refused(source, crowded, character):
-    with pytest.raises(ValueError, match="cannot hold"):
+def test_a_title_with_a_character_excel_forbids_is_refused(source, crowded, character):
+    with pytest.raises(ValueError, match="cannot contain"):
         copy_sheet(source, into=crowded, title=f"Rates{character}2026")
 
 
@@ -623,7 +623,7 @@ def test_the_copy_does_not_claim_the_selected_tab(source, crowded, tmp_path):
 
 
 def test_a_theme_color_is_left_as_a_theme_color(source, crowded, tmp_path):
-    """Kept as the slot number, so the destination's theme decides what it shows."""
+    """Kept as the slot number, so the destination's theme sets what it shows."""
     source["A1"] = "themed"
     source["A1"].font = Font(color=Color(theme=4, tint=0.0))
 

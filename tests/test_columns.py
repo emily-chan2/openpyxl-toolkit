@@ -89,7 +89,7 @@ def test_something_that_is_not_letters_is_rejected(letter):
 
 def test_a_cell_reference_is_rejected_rather_than_read_as_its_column():
     """Reading it as column C would accept a range where a column was meant."""
-    with pytest.raises(ValueError, match="carries no row number"):
+    with pytest.raises(ValueError, match="has no row number"):
         column_index("C1")
 
 

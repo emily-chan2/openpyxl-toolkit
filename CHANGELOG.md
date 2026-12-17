@@ -71,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   openpyxl bounds neither: `row_dimensions[1048577]` is accepted and written out, while
   `cell(row=1048577)` raises, so the two edges behave differently without this.
 - Theme and palette colors are left as the slot numbers they are, so a copied sheet
-  takes the destination's theme. Carried over, the source theme would repaint the
+  takes the destination's theme. Copied over, the source theme would repaint the
   destination's own cells, since openpyxl's default font names a theme slot too.
 
 ## [0.6.0] - 2026-10-29
@@ -83,7 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   already has, at a space where there is one and inside the word where there is not,
   and a line break in the value starts a line of its own. An unwrapped cell is the one
   line Excel draws it on, line breaks included. Either way the height of a line comes
-  from the cell's own font size, so a 16 point title asks for a taller row than the 11
+  from the cell's own font size, so a 16 point title needs a taller row than the 11
   point cells under it.
 - Column widths are read rather than set, so the two are ordered: `set_row_best_fit`
   goes after the widths are settled. It takes `rows`, `padding`, `ignore_columns`,
@@ -93,20 +93,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A cell merged down more than one row is left unmeasured by default. The height it
   needs is shared by every row it covers and belongs to no one of them, so growing any
   single row for it is a guess; `ignore_merged=False` puts the whole of it on the row
-  holding the value. A merge running across columns within one row is measured either
+  with the value. A merge running across columns within one row is measured either
   way, and wraps at the width of the whole merge rather than of the column the value
   sits in.
-- A row is as tall as the lines it holds, and the cell adds nothing of its own: four
+- A row is as tall as the lines in it, and the cell adds nothing of its own: four
   lines come to exactly twice two. How tall a line is was measured from Excel's own
   best fit at two sizes, 16.0 points at 11 point and 26.0 at 20, and interpolated
   between and beyond them. A line is not proportional to its size -- most of it is, and
   the rest is fixed and does not shrink with the type -- so one measurement cannot give
   both parts, and 11 point scaled up overshoots 20 point by three points.
 - Deriving any of this from Excel's default row height is the trap. That default, 15.0
-  at 11 point, is a row holding ONE line, and one line is the single case that says
+  at 11 point, is a row of ONE line, and one line is the single case that says
   nothing about what each further line costs. Scaling it gives 13.5 a line, which leaves
   a five line cell eleven points short of what Excel draws, and short clips. The
-  character tables hold advance widths and nothing vertical, so there is no per-face
+  character tables list advance widths and nothing vertical, so there is no per-face
   line height to read and one set of measurements stands in for every face.
 - A wrapped cell has the full width of its column to wrap into. The five pixels of
   padding in the column width formula are not room taken away from the text:
@@ -114,7 +114,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   comes out a line taller than Excel draws it.
 - A column nobody has sized is measured at Excel's default width of 8.43 rather than at
   the 13.0 openpyxl reports for it. That 13.0 is openpyxl's own placeholder: the column
-  carries no width in the file, which is why nothing is written for it, and a wrapped
+  has no width in the file, which is why nothing is written for it, and a wrapped
   cell sized against it would be given room no reader has.
 
 ## [0.5.0] - 2026-10-01
@@ -207,11 +207,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking:** `set_column_best_fit` skips a cell whose text does not determine the
-  width of the column holding it. Two kinds were being measured and should not have
+  width of the column it sits in. Two kinds were being measured and should not have
   been. A wrapped cell was sized to its unwrapped line, which guaranteed it never
   wrapped: a 105 character note took a column 89 units wide. And a cell merged across
   columns was sized as if its text sat in the top-left cell alone, so a banner merged
-  over seven columns widened the first one to hold all of it. Both are now left out,
+  over seven columns widened the first one to fit all of it. Both are now left out,
   and `ignore_wrapped=False` and `ignore_merged=False` put either back. A merge that
   stays within one column is measured as before, its text being in that column.
 - A column whose every cell was skipped keeps the width it had, rather than being cut
@@ -263,7 +263,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to Verdana.
 - Segoe UI is measured through Selawik, Microsoft's own openly licensed substitute for
   it, rather than from the proprietary file. The match was checked rather than taken on
-  trust: all 188 characters Selawik carries have the advance Segoe UI gives them. Book
+  trust: all 188 characters in Selawik have the advance Segoe UI gives them. Book
   Antiqua was checked the same way against Palatino, and shares every advance.
 
 ### Changed
@@ -272,7 +272,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   character widths rather than Calibri's. Calibri is the narrowest table there is and
   under-measured every other one, which made an unknown face the case most likely to be cut
   off; Verdana is the widest. The two errors are not equally bad -- a column measured too
-  narrow hides what it holds, while one measured too wide only looks untidy -- so an
+  narrow hides what is in it, while one measured too wide only looks untidy -- so an
   unmeasurable face now errs wide. A column of such text comes out about a quarter wider
   than before. Faces with metrics are unaffected, as are `min_width` and `measure`.
 - The face defining the width unit stays Calibri, and is now a separate constant from the
@@ -314,7 +314,7 @@ written against that file, since it is the only version anyone has had.
   takes metrics for a face with no built-in table.
 - `WorksheetToolkit` has a `__repr__`, so a chained call at a prompt echoes
   `<WorksheetToolkit 'Sheet1'>` rather than a memory address. The "leave this alone"
-  default every styling parameter carries prints as `<unchanged>` for the same reason:
+  default on every styling parameter prints as `<unchanged>` for the same reason:
   `help()` and an editor's hover panel showed `<object object at 0x100d64a70>`, a
   different address each run.
 - Test suite covering the save/reload round trip, and continuous integration across
@@ -407,7 +407,7 @@ written against that file, since it is the only version anyone has had.
   `vertAlign`, `scheme`, `family`, `charset`, `outline`, `shadow`, `condense` and
   `extend` on a font, and `justifyLastLine` and `relativeIndent` on an alignment -- the
   opposite of the merging the library exists to do. Every call was affected, not only
-  one on an unusual font: Excel's default carries `family` and `scheme`, so
+  one on an unusual font: Excel's default has `family` and `scheme`, so
   `set_font(bold=True)` on an untouched cell stripped both. Both methods copy the
   existing object and set only what they were given.
 - `freeze_panes(None)` removes the split selections openpyxl leaves behind when a frozen
@@ -422,7 +422,7 @@ written against that file, since it is the only version anyone has had.
   the same input gives the same bytes whichever setter wrote it.
 - `set_border` no longer rewrites both diagonal flags on a call touching either, so
   adding `diagonal_down` leaves an existing `diagonal_up` on, and `style=None` on a
-  named diagonal takes that direction away as it does on a straight side. A cell holds
+  named diagonal takes that direction away as it does on a straight side. A cell has
   one diagonal line and a flag per direction, so taking one direction away leaves the
   other still drawing that line, and the line goes only once neither is drawn. Naming a
   diagonal with no style no longer raises the flag on a cell that draws nothing.
@@ -431,8 +431,8 @@ written against that file, since it is the only version anyone has had.
   descriptor rather than a string, so the `Color` itself is used instead -- copied, not
   shared, since a `Color` is stored by reference and sharing one lets a later mutation
   repaint every cell that inherited it.
-- `set_fill` no longer raises `AttributeError` on a cell carrying a `GradientFill`. A
-  call that asks for no change leaves the gradient alone, one naming both a `fill_type`
+- `set_fill` no longer raises `AttributeError` on a cell with a `GradientFill`. A
+  call with no style arguments leaves the gradient alone, one naming both a `fill_type`
   and a color replaces it, and `fill_type=None` clears it. A color or a pattern on its
   own raises `ValueError`, a gradient having neither to supply the half left out.
 - `set_fill` and `set_border` build every style object before assigning any of them, so
@@ -448,15 +448,16 @@ written against that file, since it is the only version anyone has had.
   size, which `Font(bold=True)` alone is enough to produce. It falls back to the
   workbook's own default font size rather than assuming 11pt.
 - `set_column_best_fit` sizes a date or time from what Excel displays rather than from
-  the stored value, so a cell holding `2026-09-05 14:07:03` under `yyyy-mm-dd` is sized
+  the stored value, so a cell whose value is `2026-09-05 14:07:03` under
+  `yyyy-mm-dd` is sized
   for ten characters rather than nineteen. Other number formats, including the ones
   `set_number_format` writes, are still measured as stored, so a currency column can come
   out narrower than it needs to be.
 - `set_column_best_fit` skips a column it measured nothing in -- one that is empty, one
-  holding only formulas under the default `ignore_formulas=True`, and one whose every row
+  with only formulas under the default `ignore_formulas=True`, and one whose every row
   is in `ignore_rows`. All three measured zero and were written down to the bare padding,
   wiping a width set deliberately beforehand.
-- Widths and heights are held to Excel's own maximums of 255 and 409. A long enough
+- Widths and heights are capped at Excel's own maximums of 255 and 409. A long enough
   value sized a column past what Excel accepts.
 - `set_font(color=None)` clears the font color instead of raising `AttributeError`.
   Omitting an argument is how to leave a value alone; `None` is a value in its own right

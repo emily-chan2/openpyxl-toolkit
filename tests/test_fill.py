@@ -14,7 +14,7 @@ def _grid(ws, rows=3, columns=3):
 
 
 def _painted(ws):
-    """Coordinates of every cell carrying a pattern of any kind."""
+    """Coordinates of every cell with a pattern of any kind."""
     return {
         ws.cell(row=row, column=column).coordinate
         for row in range(1, ws.max_row + 1)
@@ -228,7 +228,7 @@ def test_a_cell_does_not_share_a_color_object_with_the_fill_it_was_read_from(she
     assert roundtrip(sheet)["A1"].fill.start_color.rgb == "FF3366CC"
 
 
-def test_a_gradient_survives_a_call_that_asks_for_nothing(sheet, roundtrip):
+def test_a_gradient_survives_a_call_with_no_style_arguments(sheet, roundtrip):
     """No style arguments must leave a gradient alone, not flatten it."""
     _grid(sheet)
     sheet["A1"].fill = GradientFill(stop=("FFFFFFFF", "FFFF0000"))

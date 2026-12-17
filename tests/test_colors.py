@@ -105,7 +105,7 @@ def test_an_empty_start_color_is_turned_down_as_a_bad_color_not_a_missing_one(sh
         lambda toolkit: toolkit.set_fill(rows=[], fill_type="solid", start_color="red"),
     ],
 )
-def test_a_selection_holding_no_cells_still_rejects_the_color(sheet, call):
+def test_a_selection_with_no_cells_still_rejects_the_color(sheet, call):
     """The fault is in the call, so it does not depend on the range finding a cell."""
     with pytest.raises(ValueError, match="must be a hex color"):
         call(WorksheetToolkit(sheet))

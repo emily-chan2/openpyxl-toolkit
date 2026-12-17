@@ -47,7 +47,7 @@ body:
     attributes:
       label: Where did the workbook come from?
       description: >-
-        A file written by Excel carries theme and indexed colors that a fresh
+        A file written by Excel has theme and indexed colors that a fresh
         Workbook() never has, and those have caused more crashes here than anything
         else.
       options:
@@ -111,7 +111,7 @@ body:
         apply.
       options:
         - label: The cells are merged, or sit inside a merged range
-        - label: The cells already carried formatting before the call
+        - label: The cells already had formatting before the call
         - label: The column contains formulas
         - label: The cells have a number format, such as currency, a percentage or a date
         - label: The sheet has frozen panes

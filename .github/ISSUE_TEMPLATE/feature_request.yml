@@ -73,7 +73,7 @@ body:
       label: Font, if this is about measuring one
       description: >-
         The face exactly as Excel names it, and whether an openly licensed font is
-        drawn to match it advance for advance. That second half decides whether the
+        drawn to match it advance for advance. That second half determines whether the
         metrics can be generated at all. The measure argument is the escape hatch
         in the meantime.
       placeholder: "Garamond; Cormorant Garamond is close but not metric-compatible"

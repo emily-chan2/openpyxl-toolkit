@@ -5,7 +5,7 @@ One maintainer, so this is short and practical.
 ## Scope
 
 openpyxl-toolkit formats cells on a worksheet that already exists, merging what it
-is given into the formatting a cell already carries. It does not write values, and
+is given into the formatting a cell already has. It does not write values, and
 it does nothing at workbook level: charts, images, pivot tables, data validation
 and print setup are all outside it for now. Something outside that scope is likelier
 to be declined than built, so it is worth raising before writing it.
@@ -23,7 +23,7 @@ the Security tab.
 
 A bug fix, a typo or a docstring correction can go straight to a pull request.
 Anything that adds an argument, adds a method, or changes what an existing call
-does wants an issue first, so the shape can be settled before the work.
+does needs an issue first, so the shape can be settled before the work.
 
 ## Setup
 
@@ -36,7 +36,7 @@ pip install -e . --group dev
 
 Upgrading pip is not ceremony: `--group` needs pip 25.1, and a virtualenv built
 with Python 3.10 or 3.11 still ships pip 24. The install has to be editable and has
-to include the project itself — the dependency group carries the tools but not
+to include the project itself — the dependency group lists the tools but not
 openpyxl, and one test reads the installed package's own metadata.
 
 ## Checks
@@ -61,7 +61,7 @@ Every behavioral test saves a real `.xlsx` and loads it back, through the
 failure this library exists to prevent, so an assertion against the in-memory cell
 does not count for much.
 
-A fix wants a test that fails without it. Revert the change and watch it fail
+A fix needs a test that fails without it. Revert the change and watch it fail
 before opening the pull request.
 
 ## Changelog

@@ -6,9 +6,9 @@ font, and its own formula for fitting text is::
     width = (pixels of text + 5 padding pixels) / max digit width
 
 Row height is the easier half and the less exact one. It is measured in points
-rather than in a unit of its own, so a row is simply as tall as the lines it holds.
+rather than in a unit of its own, so a row is as tall as the lines in it.
 What the width tables cannot say is how tall one line of a given face is, because
-they hold advance widths and nothing vertical. See ``LINE_POINTS_PER_SIZE`` for the
+they list advance widths and nothing vertical. See ``LINE_POINTS_PER_SIZE`` for the
 measurement used in their place, and for the derivation that looks right and is
 not.
 
@@ -48,7 +48,7 @@ DEFAULT_FONT_NAME: Final = "calibri"
 
 # A named face with no table of its own is measured with this one. The widest table
 # is used deliberately. The two errors are not equally bad -- a column measured too
-# narrow hides what it holds, while one measured too wide only looks untidy -- so an
+# narrow hides its text, while one measured too wide only looks untidy -- so an
 # unknown face is given the benefit of the doubt. Calibri is the narrowest of the
 # ten and under-measures every other one, which makes it the worst choice here even
 # though it is the right one above.
@@ -75,7 +75,7 @@ DEFAULT_COLUMN_WIDTH: Final = 8.43
 # give both parts and why 11 point scaled up overshoots 20 point by three points.
 #
 # Deriving any of this from Excel's default ROW height is the trap. The default of
-# 15.0 at 11 point is a row holding ONE line, and one line is the single case that
+# 15.0 at 11 point is a row with ONE line, and one line is the single case that
 # says nothing about what each further line costs. Scaling that 15.0 gives 13.5 a
 # line, leaving a five line cell eleven points short of what Excel draws, and short
 # clips.
@@ -155,7 +155,7 @@ def column_width(
 
 
 def row_height(lines: int, point_size: float) -> float:
-    """Height in points of a cell holding ``lines`` lines at ``point_size``.
+    """Height in points of a cell with ``lines`` lines at ``point_size``.
 
     Proportional to the line count, with nothing added for the cell itself:
     that is what the measurements show, four lines coming to exactly twice two.
@@ -163,7 +163,7 @@ def row_height(lines: int, point_size: float) -> float:
     the measured numbers are whole only because the sizes measured divide evenly.
 
     One set of measurements stands in for every face. A line's real height is the
-    font's own ascent, descent and line gap, and the tables here hold advance
+    font's own ascent, descent and line gap, and the tables here list advance
     widths and nothing vertical, so there is nothing to read it from.
     """
     return lines * (LINE_POINTS_PER_SIZE * point_size + LINE_POINTS_FIXED)

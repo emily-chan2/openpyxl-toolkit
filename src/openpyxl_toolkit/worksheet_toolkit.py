@@ -62,7 +62,7 @@ class WorksheetToolkit:
     """Formatting helpers for one openpyxl worksheet.
 
     Each method merges what it is given into the formatting a cell already
-    carries, rather than replacing it, and returns the toolkit so that calls can
+    has, rather than replacing it, and returns the toolkit so that calls can
     be chained. A parameter left out keeps the value it had; None is a value in
     its own right, and clears the thing it names.
 
@@ -269,7 +269,7 @@ class WorksheetToolkit:
         Notes
         -----
         A cell stores one diagonal line and a flag for each direction, so the two
-        diagonals cannot carry different styles or colors: styling one while the
+        diagonals cannot have different styles or colors: styling one while the
         other is drawn restyles both. Taking one away leaves the other as it was.
 
         Examples
@@ -334,7 +334,7 @@ class WorksheetToolkit:
                         f"{cell.coordinate} has no diagonal border, so a color on its own "
                         f"would not show. Pass style='thin' as well."
                     )
-                # A cell holds one diagonal line and a flag per direction, so a
+                # A cell stores one diagonal line and a flag per direction, so a
                 # direction is drawn only where its flag and that line agree. Only
                 # the direction actually named is touched: rewriting both flags
                 # every time is what made one call clear the other.
@@ -527,7 +527,7 @@ class WorksheetToolkit:
             list, or an index that is not an integer.
         ValueError
             If a color is not a hex color; if a color is given as None, which cannot
-            clear a fill that always carries one; if a color is given for a cell with no
+            clear a fill that always has one; if a color is given for a cell with no
             pattern and no ``fill_type`` to make one; if a ``fill_type`` is given for a
             cell with no color; if both ``cells`` and ``rows`` or ``columns`` are given;
             or if an index falls outside Excel's grid.
@@ -554,7 +554,7 @@ class WorksheetToolkit:
             # A pattern fill has no colorless state: its default foreground is an
             # opaque black, so None here would repaint rather than clear.
             raise ValueError(
-                "set_fill cannot clear a color on its own -- a pattern fill always carries "
+                "set_fill cannot clear a color on its own -- a pattern fill always has "
                 "one. Pass fill_type=None to remove the fill, or give an explicit hex color."
             )
 
@@ -582,7 +582,7 @@ class WorksheetToolkit:
                 current_start = copy(current.start_color)
                 current_end = copy(current.end_color)
             elif not requested:
-                # Nothing was asked for, so leave the gradient alone rather than
+                # No fill values were given, so leave the gradient alone rather than
                 # flattening it into a blank pattern fill.
                 continue
             else:
@@ -940,7 +940,7 @@ class WorksheetToolkit:
             line.
         ignore_merged : bool, optional
             True, the default, leaves a cell merged across columns unmeasured.
-            False measures it, widening the one column that holds the value to
+            False measures it, widening the one column that has the value to
             fit text the reader sees spread across the merge. A merge running
             down a single column is measured either way.
         min_width : float, optional
@@ -983,7 +983,7 @@ class WorksheetToolkit:
         check_bounds(columns=columns)
         ignore_rows = set() if ignore_rows is None else set(ignore_rows)
         normal_font = workbook_normal_font(self.worksheet)
-        # Read once rather than per cell. Only the top-left of a merge holds the
+        # Read once rather than per cell. Only the top-left of a merge has the
         # value; the rest are MergedCells with none, and are skipped anyway.
         spanning_merges = (
             {(r.min_row, r.min_col) for r in ws.merged_cells.ranges if r.max_col > r.min_col}
@@ -1068,7 +1068,7 @@ class WorksheetToolkit:
         ignore_merged : bool, optional
             True, the default, leaves a cell that is merged down more than
             one row unmeasured. False gives the whole height to the top row
-            of the merge, the one holding the value. A merge running across
+            of the merge, the one with the value. A merge running across
             columns within one row is measured either way, and wraps at the
             width of the whole merge.
         min_height : float, optional
@@ -1094,7 +1094,7 @@ class WorksheetToolkit:
         takes once, rather than once per line. At a single line that comes to
         Excel's own default row height for the size: 15 at 11pt, 21 at 16pt.
 
-        The character tables behind the wrapping hold advance widths and nothing
+        The character tables behind the wrapping store advance widths and nothing
         vertical, so there is no per-face line height to read, and one face's
         line spacing stands in for every face.
 
@@ -1114,7 +1114,7 @@ class WorksheetToolkit:
         ignore_columns = set() if ignore_columns is None else set(ignore_columns)
         normal_font = workbook_normal_font(ws)
         # Read once rather than per cell, and keyed by the top-left, which is the
-        # only cell of a merge that holds a value. The rest are MergedCells with
+        # only cell of a merge that has a value. The rest are MergedCells with
         # none, and are skipped for that reason alone.
         merges = {(r.min_row, r.min_col): r for r in ws.merged_cells.ranges}
         # Read once as well. A row given explicitly may be past the last one in
@@ -1156,7 +1156,7 @@ class WorksheetToolkit:
                         displayed_text(cell), font, available_pixels(ws, span, normal_font)
                     )
                 else:
-                    # Excel draws an unwrapped cell on one line whatever it holds,
+                    # Excel draws an unwrapped cell on one line whatever it contains,
                     # line breaks included: it spills sideways rather than down.
                     lines = 1
 
@@ -1381,7 +1381,7 @@ class WorksheetToolkit:
 
         Notes
         -----
-        This adds the control, not a criterion. A sheet can carry an autofilter with
+        This adds the control, not a criterion. A sheet can have an autofilter with
         nothing filtered, which is the usual case, and the reader chooses from the
         dropdown.
         """

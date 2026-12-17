@@ -112,7 +112,7 @@ def test_an_empty_selection_leaves_row_heights_alone(sheet, roundtrip, method, k
 
     getattr(WorksheetToolkit(sheet), method)(rows=[], **kwargs)
 
-    # row_dimensions is a defaultdict, so asking for a row creates its entry.
+    # row_dimensions is a defaultdict, so reading a row creates its entry.
     # Membership is the only question that does not answer itself.
     reloaded = roundtrip(sheet)
     assert [row for row in (1, 2, 3) if row in reloaded.row_dimensions] == []

@@ -217,7 +217,7 @@ def test_best_fit_measures_a_wrapped_cell_when_ignore_wrapped_is_false(sheet, ro
 
 
 def test_best_fit_skips_a_cell_merged_across_columns(sheet, roundtrip):
-    """The banner is shown across the merge; only the top-left cell holds it."""
+    """The banner is shown across the merge; only the top-left cell stores it."""
     sheet["A1"] = "Regional sales, third quarter 2026, by close date"
     sheet["A2"] = "North"
     toolkit = WorksheetToolkit(sheet)
@@ -487,7 +487,7 @@ def test_a_date_is_measured_as_its_number_format_renders_it(sheet, roundtrip, nu
 def test_a_time_with_a_month_format_falls_back_to_the_stored_value(sheet, number_format):
     """A lone m means month, and a time has none, so there is nothing to render.
 
-    Every other token checks the value carries the part it asks for before
+    Every other token checks the value has the part it names before
     rendering it. The m token could not, because it means minute after an hour
     token and month otherwise, and it read .month off a time and raised.
     """
@@ -527,8 +527,8 @@ def _wrapped(cell, value):
 def test_row_best_fit_gives_one_line_the_height_excel_best_fits_it_to(sheet, roundtrip):
     """16.0 for a line of the default font, measured from Excel's own best fit.
 
-    Not the 15.0 Excel uses as a default ROW height. That 15.0 is a row holding
-    one line, and it is the one case that says nothing about what a second line
+    Not the 15.0 Excel uses as a default ROW height. That 15.0 is a row with one
+    line in it, and it is the one case that says nothing about what a second line
     costs; scaling it gives 13.5 a line and comes out short of every wrapped
     cell. See LINE_SPACING.
     """
@@ -556,7 +556,7 @@ def test_row_best_fit_gives_a_twenty_point_line_the_height_excel_does(sheet, rou
 
 
 def test_row_best_fit_interpolates_a_size_between_the_measured_ones(sheet, roundtrip):
-    """A size nobody measured lands between the two that were, not on a round number.
+    """A size nobody measured falls between the two that were, not on a round number.
 
     14 point is three ninths of the way from 11 to 20, so its line is 16.0 plus
     three ninths of the 10.0 between them. Rounding a height to a whole point or a
@@ -597,7 +597,7 @@ def test_row_best_fit_takes_the_tallest_cell_rather_than_the_first(sheet, roundt
 
 
 def test_row_best_fit_handles_a_font_with_no_explicit_size(sheet, roundtrip):
-    """Font(bold=True) carries no size, and the workbook's is what it inherits."""
+    """Font(bold=True) has no size, and the workbook's is what it inherits."""
     sheet.parent._fonts[0] = Font(name="Calibri", sz=22)
     sheet["A1"] = "hello"
     sheet["A1"].font = Font(bold=True)
@@ -656,7 +656,7 @@ def test_row_best_fit_wraps_at_the_full_width_of_the_column(sheet, roundtrip):
 
     The five pixels of padding in the column width formula are not room taken
     away from the text. Deducting them here breaks the line one word earlier --
-    "hour" lands at 208 against a margin of 205 rather than 210 -- and makes
+    "hour" ends at 208 against a margin of 205 rather than 210 -- and makes
     this five lines, a quarter taller than Excel draws it.
     """
     _wrapped(sheet["A1"], MEASURED_NOTE)
@@ -841,7 +841,7 @@ def test_row_best_fit_measures_a_merged_anchor_when_ignore_merged_is_false(sheet
 
 
 def test_row_best_fit_wraps_a_merge_at_the_width_of_the_whole_merge(sheet, roundtrip):
-    """Three merged columns are three columns of room, not the one holding the value."""
+    """Three merged columns are three columns of room, not the one the value sits in."""
     _wrapped(sheet["A1"], SENTENCE)
     _wrapped(sheet["A3"], SENTENCE)
 

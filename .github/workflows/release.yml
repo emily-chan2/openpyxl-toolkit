@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           # The version ci.yml treats as canonical. The wheel is py3-none-any, so
-          # this decides which Python runs hatchling, not what gets built.
+          # this sets which Python runs hatchling, not what gets built.
           python-version: "3.14"
 
       # Pinned for the reason the lint and typecheck groups are pinned: a build
@@ -86,7 +86,7 @@ jobs:
           except InvalidVersion:
               sys.exit(f"::error::tag {tag} is not a PEP 440 version")
           if wanted != built:
-              sys.exit(f"::error::tag {tag} asks for {wanted}, but the build produced {built}")
+              sys.exit(f"::error::tag {tag} names {wanted}, but the build produced {built}")
           print(f"tag {tag} matches the built version {built}")
           PY
 
@@ -102,7 +102,7 @@ jobs:
   testpypi:
     name: Publish to TestPyPI
     # The dry run, and only the dry run. A release never reaches here, because
-    # TestPyPI would already hold the version that was dry-run and reject it.
+    # TestPyPI would already have the version that was dry-run and reject it.
     if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
@@ -111,7 +111,7 @@ jobs:
       url: https://test.pypi.org/p/openpyxl-toolkit
     permissions:
       # The whole credential. A job-level block replaces the workflow one, so
-      # this job holds the OIDC token and nothing else, not even contents:read,
+      # this job gets the OIDC token and nothing else, not even contents:read,
       # since it never checks the repository out.
       id-token: write
     steps:
@@ -139,7 +139,7 @@ jobs:
       # owner, repository, this file's name, and this. Change it here and the
       # publisher on PyPI stops matching. GitHub creates the environment on
       # first use, so a missing one will not fail the run, but an auto-created
-      # one carries no rules. Make it in Settings > Environments first to
+      # one has no rules. Make it in Settings > Environments first to
       # require a reviewer -- protection rules on a private repository need Pro.
       name: pypi
       url: https://pypi.org/p/openpyxl-toolkit

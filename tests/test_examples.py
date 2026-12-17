@@ -33,7 +33,7 @@ DOCUMENTED = sorted(
     for name, member in vars(WorksheetToolkit).items()
     if inspect.isfunction(member) and ">>>" in (member.__doc__ or "")
 )
-# The class carries examples of its own, and they are the first ones anyone sees.
+# The class has examples of its own, and they are the first ones anyone sees.
 if ">>>" in (WorksheetToolkit.__doc__ or ""):
     DOCUMENTED.append("WorksheetToolkit")
 
@@ -71,7 +71,7 @@ def test_the_examples_in_the_copy_sheet_docstring_run():
     examples = doctest.DocTestParser().get_examples(copy_sheet.__doc__)
     source = "".join(example.source for example in examples)
 
-    assert examples, "copy_sheet should carry examples"
+    assert examples, "copy_sheet should have examples"
     exec(compile(source, "<copy_sheet docstring>", "exec"), {})
 
 
@@ -83,7 +83,7 @@ def test_the_examples_in_the_readme_run():
     exec(compile(source, "<README.md>", "exec"), {})
 
 
-def test_the_readme_still_carries_examples():
+def test_the_readme_still_has_examples():
     """Nothing to run would make the test above pass without reading anything."""
     examples = doctest.DocTestParser().get_examples(README.read_text(encoding="utf-8"))
     assert len(examples) >= 10

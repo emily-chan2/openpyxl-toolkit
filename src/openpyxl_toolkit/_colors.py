@@ -23,7 +23,7 @@ _HEX_DIGITS: Final = frozenset("0123456789ABCDEF")
 
 
 def has_color(value: Color | str | None) -> bool:
-    """True when a color carries something the user chose.
+    """True when a color is one the user chose.
 
     A cell that was never colored reports the ARGB default rather than nothing,
     so an absent color and an explicit one are only distinguishable by value.

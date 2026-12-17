@@ -2,7 +2,7 @@
 
 The public surface is :class:`WorksheetToolkit`, which wraps a single
 ``openpyxl`` worksheet and merges style changes into whatever formatting the
-cell already carries, rather than replacing it wholesale. :func:`column_letter`
+cell already has, rather than replacing it wholesale. :func:`column_letter`
 and :func:`column_index` convert between the two ways of naming a column.
 :func:`copy_sheet` copies a worksheet into another workbook, which openpyxl
 itself refuses to do.

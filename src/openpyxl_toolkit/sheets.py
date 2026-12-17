@@ -13,7 +13,7 @@ different font. The second is the dangerous one, because nothing reports it.
 
 What follows reads each cell's resolved style objects and assigns them to the new
 cell. Assigning is what registers them in the destination workbook's own tables,
-so the index numbers are rebuilt there rather than carried over. A cache keyed on
+so the index numbers are rebuilt there rather than copied over. A cache keyed on
 the source cell's index row means each distinct style is rebuilt once, which on a
 sheet of twenty thousand cells is the difference between 1.6 seconds and 0.02.
 """
@@ -74,7 +74,7 @@ def copy_sheet(
     Row heights, column widths, merged ranges and the sheet's own view settings
     come across with them.
 
-    Either the whole sheet is reproduced or nothing is written. A sheet holding
+    Either the whole sheet is reproduced or nothing is written. A sheet with
     something that cannot be reproduced exactly raises before the destination
     workbook is touched, naming what it found, rather than writing a file that
     opens cleanly and says something different from the original.
@@ -110,7 +110,7 @@ def copy_sheet(
         Where to put the new sheet, counting from 0. Defaults to the end. The
         destination's active sheet is unchanged either way.
     formulas : {'keep', 'values'}, optional
-        What to do with a cell holding a formula.
+        What to do with a cell containing a formula.
 
         'keep', the default, copies the formula text as it stands. 'values'
         copies the number Excel last calculated and no formula.
@@ -154,11 +154,11 @@ def copy_sheet(
         worksheet, or if ``title`` is not a string.
     ValueError
         If ``title`` is one the destination already uses, differing in case
-        included, is longer than 31 characters, or holds a character Excel
+        included, is longer than 31 characters, or contains a character Excel
         forbids; if ``formulas`` does not match how the source workbook was
         loaded; if ``formulas='values'`` and the file has no calculated numbers
         to copy; if the source reaches outside Excel's grid; or if the sheet
-        holds something that cannot be reproduced and ``unsupported`` is 'raise'.
+        has something that cannot be reproduced and ``unsupported`` is 'raise'.
 
     Notes
     -----
@@ -326,7 +326,7 @@ def _check_title(title: str, into: Workbook) -> None:
     forbidden = INVALID_TITLE_REGEX.findall(title)
     if forbidden:
         listed = " ".join(sorted(set(forbidden)))
-        raise ValueError(f"a sheet name cannot hold {listed} and {title!r} does.")
+        raise ValueError(f"a sheet name cannot contain {listed} and {title!r} does.")
     # Case-folded, because create_sheet de-duplicates that way: a title differing
     # from an existing one only in case is renamed rather than refused, and Excel
     # will not keep two sheets whose names differ only in case either.
@@ -363,7 +363,7 @@ def _check_inside(worksheet: Worksheet, row: int, column: int) -> None:
 
 
 def _check_reproducible(worksheet: Worksheet, formulas: FormulaHandling) -> None:
-    """Refuse a sheet holding anything that would not arrive as it stands."""
+    """Refuse a sheet containing anything that would not arrive as it stands."""
     found = []
     counted: list[tuple[str, Any]] = [
         ("conditional formatting", list(worksheet.conditional_formatting)),
@@ -401,7 +401,7 @@ def _check_reproducible(worksheet: Worksheet, formulas: FormulaHandling) -> None
         return
     listed = "; ".join(found)
     raise ValueError(
-        f"{worksheet.title!r} holds {listed}. A copy reproduces none of it. A formula "
+        f"{worksheet.title!r} has {listed}. A copy reproduces none of it. A formula "
         f"naming anything outside its own sheet -- another sheet, a defined name, a "
         f"table, another workbook -- would mean whatever the destination has "
         f"under that name, and everything else would be left behind without a word. "
@@ -584,7 +584,7 @@ def _copy_settings(source: Worksheet, destination: Worksheet) -> None:
     destination.sheet_view.zoomScale = source.sheet_view.zoomScale
     destination.sheet_view.rightToLeft = source.sheet_view.rightToLeft
     destination.sheet_state = source.sheet_state
-    # Left as the slot number it may be, so the destination's theme decides the
-    # color; copied rather than assigned, so the two workbooks do not share one
+    # Left as the slot number it may be, so the color comes from the destination's
+    # theme; copied rather than assigned, so the two workbooks do not share one
     # object that a later edit to either would change on both. copy(None) is None.
     destination.sheet_properties.tabColor = copy(source.sheet_properties.tabColor)

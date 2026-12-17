@@ -98,7 +98,7 @@ def column_index(letter: str) -> int:
     if not name.isascii() or not name.isalpha():
         # A cell reference is the likely mistake, but only say so when one was passed.
         hint = (
-            " A column letter carries no row number: write 'C' rather than 'C1'."
+            " A column letter has no row number: write 'C' rather than 'C1'."
             if any(character.isdigit() for character in name)
             else ""
         )

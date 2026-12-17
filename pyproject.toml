@@ -88,7 +88,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "W505"]
 ignore = ["E501"]
 
 [tool.ruff.lint.pycodestyle]
-# E501 stays off for code, which the formatter already holds to line-length.
+# E501 stays off for code, which the formatter already keeps to line-length.
 # W505 measures docstrings and comments only, where the text is indented again
 # by help() and by an editor's hover panel, so it needs to be narrower.
 max-doc-length = 88

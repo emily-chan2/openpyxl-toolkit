@@ -43,7 +43,7 @@ OPEN_SOURCES = {
     "courier new": ("Cousine.ttf", "Cousine, metrically identical to Courier New (OFL)"),
     "cambria": ("Caladea.ttf", "Caladea, metrically identical to Cambria (OFL)"),
     # Checked against segoeui.ttf rather than taken on trust: all 188 characters
-    # Selawik carries have the same advance. The three it does not carry are a
+    # Selawik includes have the same advance. The three it omits are a
     # no-break space and the two ordinal indicators.
     "segoe ui": (
         "Selawik.ttf",

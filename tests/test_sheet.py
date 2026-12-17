@@ -260,7 +260,7 @@ def test_a_sheet_with_no_autofilter_has_none(sheet, roundtrip):
     assert roundtrip(sheet).auto_filter.ref is None
 
 
-def test_an_autofilter_carries_no_criteria(sheet, roundtrip):
+def test_an_autofilter_has_no_criteria(sheet, roundtrip):
     """The control, not a rule. openpyxl can write a rule but hides no rows."""
     _grid(sheet, 4, 3)
 
@@ -499,7 +499,7 @@ def test_a_later_selection_does_not_reset_cells_outside_it(sheet, roundtrip):
 
 
 def test_naming_a_row_outside_the_data_styles_it(sheet, roundtrip):
-    """Cells named explicitly are styled even where the sheet holds no data yet.
+    """Cells named explicitly are styled even where the sheet has no data yet.
 
     This does extend the used range, and that is the intended trade: the only way
     to grow the sheet is to ask for it by name. Skipping those cells instead would
